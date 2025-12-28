@@ -1,0 +1,62 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-metallb-ns
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/homelab/infra/metallb/ns
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  wait: true
+  timeout: 2m
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-metallb
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/homelab/infra/metallb/release
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  dependsOn:
+    - name: infra-metallb-ns
+  wait: true
+  timeout: 5m
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: controller
+      namespace: metallb-system
+    - apiVersion: apps/v1
+      kind: DaemonSet
+      name: speaker
+      namespace: metallb-system
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-metallb-config
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/homelab/infra/metallb/config
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  dependsOn:
+    - name: infra-metallb
+  wait: true
+  timeout: 3m

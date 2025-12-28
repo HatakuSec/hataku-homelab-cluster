@@ -1,0 +1,38 @@
+# .gitignore
+# Sanitised for public release
+
+# Kubernetes config
+*.kubeconfig
+kubeconfig*
+
+# Secrets and credentials
+*.pem
+*.key
+*.pfx
+*.p12
+*.env
+.env.*
+secrets*
+secret*
+
+# SSH keys
+*.pub
+*.pem
+*.crt
+*.csr
+
+# Local build outputs
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+
+# VSCode
+.vscode/
+
+# Python/Node/other common
+__pycache__/
+node_modules/
+dist/
+build/

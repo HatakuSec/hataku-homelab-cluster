@@ -1,0 +1,35 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: arc-runner-set
+  namespace: arc-runners
+spec:
+  dependsOn:
+    - name: arc-controller
+      namespace: arc-systems
+  interval: 5m
+  install:
+    remediation: { retries: 3 }
+  upgrade:
+    remediation: { retries: 3 }
+  chart:
+    spec:
+      chart: gha-runner-scale-set
+      sourceRef:
+        kind: HelmRepository
+        name: arc-charts
+        namespace: flux-system
+  values:
+    githubConfigUrl: "https://github.com/<GITHUB_ORG>/<REPO>"
+    githubConfigSecret: arc-github-app
+    runnerScaleSetName: demo-runner-set
+    minRunners: 0
+    maxRunners: 2
+    containerMode:
+      type: dind
+    template:
+      spec:
+        tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
